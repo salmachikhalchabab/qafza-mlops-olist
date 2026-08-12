@@ -1,0 +1,24 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: olist_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: olist
+      POSTGRES_PASSWORD: olist_pass
+      POSTGRES_DB: olist_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - olist_pgdata:/var/lib/postgresql/data
+      # Anything in ./sql runs automatically ONCE, the first time the
+      # container initializes an empty data volume (alphabetical order).
+      - ./sql:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U olist -d olist_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  olist_pgdata:
